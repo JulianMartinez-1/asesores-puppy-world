@@ -1,1 +1,120 @@
-Panel de asesores Puppy World
+PUPPY WORLD · PANEL DE ASESORES (rotación de WhatsApp)
+=======================================================
+Preparado por GO TO Marketing · octubre de 2026.
+
+QUÉ HACE
+--------
+- Cada vez que alguien toca un botón de WhatsApp del sitio, la consulta va al SIGUIENTE asesor de la lista.
+- Si un asesor está «ocupado» o «inactivo», se salta y pasa al siguiente. Al llegar al último, vuelve al primero.
+- Si todos están ocupados, las consultas van a la «línea oficial» (respaldo), para que nadie se quede sin respuesta.
+- El cliente maneja todo desde un panel web con clave (/admin): agregar o quitar asesores, cambiar nombres y números,
+  cambiar el orden, marcar «ocupado» con un toque y ver cuántas consultas recibió cada uno.
+- El verificador de asesores del sitio también usa esta lista: un número que el cliente agrega queda verificado solo.
+- Los 3 enlaces que muestran el número oficial a la vista (encabezado, contacto y pie de página) siempre van a la línea oficial.
+
+EL PANEL TIENE CUATRO PESTAÑAS
+------------------------------
+Resumen (rotación en vivo), Estadísticas (conversaciones por fecha, asesor, botón y hora), Asesores (lista, orden, números, ocupado)
+y Seguimiento (Tag Manager, píxeles, Google Ads, código personalizado).
+
+QUÉ HAY EN ESTA CARPETA
+-----------------------
+api/               Las funciones (wa, ping, verify, t = script de seguimiento, y las del panel; admin/stats = estadísticas).
+lib/               Reglas de rotación, base de datos y clave.
+public/admin/      El panel (index.html).
+vercel.json        Configuración de Vercel.
+dev.js, test/      Solo para probar en tu computador (no hace falta para publicar).
+
+PUBLICARLO (una sola vez, unos 10 minutos)
+------------------------------------------
+Esto NO se publica con vercel.com/drop (Drop es solo para páginas sin funciones). Se publica como proyecto de Vercel:
+
+1. Sube esta carpeta a un repositorio de GitHub (github.com → New repository → «Add file → Upload files» y arrastra el contenido
+   de esta carpeta, no la carpeta misma). Alternativa si ya usas la terminal: entra a la carpeta y escribe  npx vercel
+2. En vercel.com → «Add New → Project» → elige ese repositorio → «Deploy». (Aún no funcionará: falta la base de datos.)
+3. En el proyecto de Vercel: pestaña «Storage» → «Create Database» → elige «Upstash Redis» (plan gratis) → conéctalo a este proyecto.
+   Vercel agrega solo las variables KV_REST_API_URL y KV_REST_API_TOKEN.
+4. Pestaña «Settings → Environment Variables» → agrega dos:
+      ADMIN_PASSWORD   la clave con la que entrará el cliente al panel (algo largo y difícil)
+      ADMIN_SECRET     una frase larga cualquiera, de 20 caracteres o más (la usa el sistema para firmar las sesiones)
+   (Opcional) DEFAULT_WA  el número de respaldo si la base de datos fallara, por ejemplo 573502053919.
+5. «Deployments» → los tres puntos del último despliegue → «Redeploy».
+6. Abre  https://TU-PROYECTO.vercel.app/admin  → entra con la clave → «Agregar asesor» (nombre, cargo, número) → «Guardar cambios».
+
+CONECTAR EL SITIO CON EL PANEL
+------------------------------
+En la carpeta del sitio hay un archivo pequeño, config.js. Contiene una línea:
+      window.PW_API = "";
+Escribe entre las comillas la dirección de tu proyecto, sin «/» al final. Ejemplo:
+      window.PW_API = "https://puppy-world-asesores.vercel.app";
+Luego vuelve a publicar el sitio. (Si prefieres, envíame la dirección y te devuelvo el sitio ya conectado.)
+Mientras config.js esté vacío, o si el panel no responde, el sitio sigue funcionando: todos los botones van a la línea oficial.
+
+LO QUE SE VE EN EL PANEL (se actualiza solo cada 10 segundos)
+-------------------------------------------------------------
+- «Recibe la próxima consulta»: el asesor al que irá el siguiente clic de WhatsApp del sitio.
+- «Última consulta asignada»: a quién se envió la última y hace cuánto.
+- Contadores: consultas de hoy (hora de Colombia), consultas en total, asesores disponibles, ocupados, inactivos y consultas que fueron a la línea oficial hoy.
+- «Orden de la rotación»: la fila de asesores con su estado (siguiente, último, ocupado, inactivo) y la flecha que vuelve al primero.
+- «Últimas consultas»: las 15 más recientes con hora, asesor y desde qué botón del sitio llegaron (portada, flotante, quiz, ficha de raza, etc.).
+- En cada asesor: consultas de hoy, total y hace cuánto recibió la última.
+- «Reiniciar contadores e historial» deja todo en cero.
+Nota: el panel cuenta las consultas que el sitio entregó a cada asesor. Lo que pasa después dentro de WhatsApp (si respondió, si quedó pendiente) no pasa por aquí.
+
+ESTADÍSTICAS (pestaña «Estadísticas», nueva en diciembre de 2026)
+----------------------------------------------------------------
+Responde preguntas como: ¿cuántas conversaciones hubo el martes?, ¿cuántas tuvo Valentina este mes?, ¿qué botón del sitio trae más clientes?
+- Periodo: Hoy, Ayer, Últimos 7 / 30 / 90 días, Este mes, Mes pasado, o fechas exactas «Desde / Hasta» (hasta 366 días seguidos).
+- Filtros: por asesor (incluye a los que ya no están y a la línea oficial) y por botón del sitio. Se pueden combinar.
+- Indicadores: total de conversaciones y cambio frente al periodo anterior del mismo largo, promedio por día, día con más,
+  asesor con más (o, filtrando un asesor, su hora con más y su porcentaje del total) y consultas que fueron a la línea oficial.
+- Gráficas: conversaciones por día (de colores por asesor), por asesor, por botón del sitio y por hora del día (hora de Colombia).
+  Tocar un día, un asesor o un botón filtra por eso. Los filtros activos aparecen como etiquetas; la ✕ los quita.
+- Tabla «Día por asesor»: cada fila un día, cada columna un asesor, con totales.
+- «Detalle de conversaciones»: cada clic con fecha, hora, asesor y botón, con buscador (en periodos de hasta 62 días).
+- «Descargar (Excel)»: baja la tabla o el detalle en un archivo que Excel abre en columnas.
+- Se actualiza solo cada minuto si el periodo incluye hoy.
+Qué se guarda: por cada día, cuántas conversaciones recibió cada asesor, de qué botón y a qué hora, y la lista de cada conversación
+(hasta 3.000 por día). Se guarda 400 días. «Reiniciar contadores» (en Asesores) solo pone en cero el Resumen; no borra el historial.
+Datos de antes de esta versión: solo existía el total por día y asesor de los últimos ~10 días; esos días aparecen en las gráficas
+por día y por asesor, pero sin botón ni hora. El detalle completo se registra desde que se publica esta versión.
+
+SEGUIMIENTO Y PUBLICIDAD (pestaña «Seguimiento»)
+------------------------------------------------
+Sirve para instalar en el sitio, sin tocar código, las herramientas de medición y publicidad. El cliente pega el ID de cada una, guarda, y el sitio
+las carga solo (en menos de 1 minuto, sin volver a publicar el sitio):
+- Google Tag Manager  (GTM-XXXXXXX)
+- Google Analytics 4  (G-XXXXXXXXXX)
+- Google Ads          (AW-123456789) y, opcional, su etiqueta de conversión: cada clic en WhatsApp cuenta como conversión
+- Meta Pixel          (Facebook e Instagram; ID numérico)
+- TikTok Pixel, Microsoft Clarity y Hotjar
+- Código personalizado: para cualquier otra herramienta (se pega el fragmento que entrega, «antes de cerrar la cabecera» o «al final de la página»)
+Se puede pegar solo el ID o el código completo que entrega la herramienta: el panel encuentra el ID. Si el ID no es válido, avisa antes de guardar.
+Un interruptor «Seguimiento activo» apaga todo en el sitio sin borrar los IDs.
+Eventos que el sitio envía: clic en WhatsApp, ver una raza, inicio y resultado del quiz, verificar asesor, reproducir un video y cada cambio de vista.
+Con Google Tag Manager llegan a dataLayer con su nombre (whatsapp_click, view_breed, quiz_start, quiz_result, adviser_check, video_play).
+IMPORTANTE: si se usa Tag Manager, GA4/Ads/Meta se configuran DENTRO de Tag Manager; no repetir aquí los mismos IDs o se cuenta doble (el panel avisa).
+Para comprobarlo: Meta Pixel Helper (Meta), Tag Assistant o «Tiempo real» de Analytics (Google).
+Seguridad: el «Código personalizado» se ejecuta dentro del sitio; pega solo código de herramientas de confianza y guarda bien la clave del panel.
+Si el panel no responde, el sitio simplemente no carga el seguimiento (no se rompe nada). El script se pide después de que la página termina de cargar.
+
+USO DIARIO DEL PANEL (para el cliente)
+--------------------------------------
+- Ocupado ahora: interruptor naranja. Se aplica al instante; el asesor queda fuera de la rotación hasta que lo apagues.
+- Participa en la rotación: interruptor verde. Apágalo para vacaciones o para quien ya no atiende consultas.
+- Cambiar el orden: flechas ↑ ↓. Cambiar nombre, cargo o número: escribe y toca «Guardar cambios».
+- El número se escribe como siempre: 350 205 3919 (el sistema agrega el +57). Los números de otros países van con su indicativo.
+- «Siguiente consulta» te dice quién recibe la próxima.
+- Quitar asesor: botón rojo (pide confirmar tocando otra vez).
+
+DETALLES TÉCNICOS Y LÍMITES
+---------------------------
+- La rotación es por clic en un botón, no por persona: si alguien toca dos botones, cada clic puede ir a un asesor distinto.
+  Cada clic abre WhatsApp en una pestaña nueva con el mensaje del botón ya escrito.
+- El turno se calcula dentro de la base de datos (un script Lua de Redis), de modo que dos personas que tocan al mismo tiempo
+  nunca reciben el mismo asesor por carrera. Probado con 30 clics simultáneos: reparto exacto 10/10/10.
+- Los números de los asesores son públicos (quien abre el enlace de WhatsApp los ve); no se guarda ningún dato de los visitantes.
+- Si el panel dejara de responder justo después de que alguien cargó el sitio, ese clic fallaría; por eso el sitio comprueba
+  el panel al cargar y, si no responde, usa la línea oficial.
+- El plan gratis de Vercel y de Upstash tiene límites de uso mensual; revísalos en sus páginas si el sitio tiene mucho tráfico.
+- La línea oficial que se ve escrita en el sitio (+57 350 205 3919) está en el diseño de la página; si cambia, hay que cambiarla en el sitio.
